@@ -29,3 +29,6 @@ vite.config.ts.timestamp-*
 
 # Playwright MCP screenshots and traces
 .playwright-mcp/
+
+# Inlang cache (inlang only manages project.inlang/.gitignore itself since SDK 2.5)
+/project.inlang/cache/
