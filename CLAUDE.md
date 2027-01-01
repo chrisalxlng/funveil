@@ -2,6 +2,7 @@
 
 - **Dev server:** `pnpm run dev` serves the app at http://localhost:5173.
 - **Checks:** `pnpm run check` checks types, `pnpm run lint` checks formatting and `pnpm run format` fixes it.
+- **Tests:** `pnpm run test` runs Vitest. Shared helpers are in `tests/`; the database is an in-memory Postgres (PGlite).
 - **Playwright MCP:** drive the app in a browser to verify features and take screenshots (saved to `.playwright-mcp/`, gitignored).
 
 # Git Workflow

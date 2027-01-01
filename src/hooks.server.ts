@@ -9,7 +9,10 @@ import { db } from "$lib/server/db";
 import { gifts } from "$lib/server/db/schema";
 import { lte } from "drizzle-orm";
 import { isEmpty } from "lodash-es";
+import { getSessionUser, isExpiring } from "$lib/server/session";
 import { log } from "$lib/server/utils";
+
+const REFRESH_BUFFER_SECONDS = 30;
 
 let migrationsStarted = false;
 
@@ -48,18 +51,7 @@ const authHandle: Handle = async ({ event, resolve }) => {
   const refreshToken = event.cookies.get("refresh_token");
 
   if (refreshToken) {
-    let isExpired = true;
-
-    if (accessToken) {
-      try {
-        const payload = JSON.parse(atob(accessToken.split(".")[1]));
-        isExpired = payload.exp * 1000 < Date.now() + 30000;
-      } catch {
-        isExpired = true;
-      }
-    }
-
-    if (isExpired) {
+    if (!accessToken || isExpiring(accessToken, REFRESH_BUFFER_SECONDS)) {
       try {
         const keycloakSecret = env.KEYCLOAK_CLIENT_SECRET;
 
@@ -109,24 +101,7 @@ const authHandle: Handle = async ({ event, resolve }) => {
     }
   }
 
-  if (accessToken) {
-    try {
-      const payload = JSON.parse(atob(accessToken.split(".")[1]));
-      event.locals.user = {
-        id: payload.sub,
-        name: payload.name || payload.preferred_username,
-        given_name: payload.given_name,
-        family_name: payload.family_name,
-        email: payload.email,
-        is_demo: payload.is_demo,
-        roles: payload.realm_access?.roles || []
-      };
-    } catch (error) {
-      event.locals.user = null;
-    }
-  } else {
-    event.locals.user = null;
-  }
+  event.locals.user = accessToken ? await getSessionUser(accessToken) : null;
 
   return resolve(event);
 };
