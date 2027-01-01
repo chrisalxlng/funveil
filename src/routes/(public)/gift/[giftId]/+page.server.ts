@@ -1,12 +1,11 @@
 import { getMsUntil, isFuture, type Gift } from "$lib";
 import { error, fail, type Actions } from "@sveltejs/kit";
 import { createFileAccessToken } from "../../../token.server";
-import { isNil, pick } from "lodash-es";
+import { isEmpty, isNil, pick } from "lodash-es";
 import { GIFT_ID_SCHEMA } from "$lib/entities/Gift/constants";
-import z from "zod";
 import { db } from "$lib/server/db";
 import { gifts } from "$lib/server/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq, lte } from "drizzle-orm";
 
 type LoadData = {
   msUntilRelease: number;
@@ -76,7 +75,15 @@ export const actions = {
     const openedAtDate = new Date();
 
     try {
-      await db.update(gifts).set({ openedAt: openedAtDate }).where(eq(gifts.giftId, giftId));
+      const openedGifts = await db
+        .update(gifts)
+        .set({ openedAt: openedAtDate })
+        .where(and(eq(gifts.giftId, giftId), lte(gifts.releasedAt, openedAtDate)))
+        .returning({ giftId: gifts.giftId });
+
+      if (isEmpty(openedGifts)) {
+        return fail(403, { message: "Gift is still locked or does not exist" });
+      }
 
       return { success: true };
     } catch (error) {

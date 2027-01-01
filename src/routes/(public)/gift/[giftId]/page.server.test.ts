@@ -114,12 +114,12 @@ describe("markAsOpened", () => {
     expect((await findGift(gift.giftId))?.openedAt).toBeInstanceOf(Date);
   });
 
-  // Known bug: markAsOpened does not check the release date.
-  it.fails("does not mark a locked gift as opened", async () => {
+  it("does not mark a locked gift as opened", async () => {
     const gift = await createGift({ releasedAt: tomorrow() });
 
-    await actions.markAsOpened(createEvent({ giftId: gift.giftId }));
+    const result = await actions.markAsOpened(createEvent({ giftId: gift.giftId }));
 
+    expect(result).toMatchObject({ status: 403 });
     expect((await findGift(gift.giftId))?.openedAt).toBeNull();
   });
 });
