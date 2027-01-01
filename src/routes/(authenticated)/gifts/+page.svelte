@@ -261,7 +261,7 @@
   <title>{m.title_your_gifts()}</title>
 </svelte:head>
 
-<div class="flex flex-col items-center">
+<div class="flex flex-col items-center pb-24 desktop:pb-0">
   <TabGroup class="w-full desktop:w-max z-1" selectedItemId={status} onitemselect={setStatus}>
     <TabItem id="pending" label={m.tab_status_pending()} />
     <TabItem id="opened" label={m.tab_status_opened()} />

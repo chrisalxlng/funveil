@@ -15,12 +15,18 @@
   import IconInfo from "~icons/mingcute/information-line";
   import IconClose from "~icons/mingcute/close-fill";
   import { m } from "$lib/paraglide/messages";
+  import { afterNavigate } from "$app/navigation";
 
   let { children } = $props();
   const OPTIONS_MENU_ID = "options-menu";
   const DEMO_POPOVER_ID = "demo-popover";
 
   const auth = useAuth();
+
+  let mainElement: HTMLElement;
+
+  // SvelteKit only resets the scroll position of the window, not of this container.
+  afterNavigate(() => mainElement.scrollTo(0, 0));
 </script>
 
 <div class="flex flex-col h-dvh w-screen overflow-hidden bg-background">
@@ -47,7 +53,10 @@
       </MenuGroup>
     </Menu>
   </aside>
-  <main class="flex-1 p-0 flex flex-col desktop:h-full desktop:p-3">
+  <main
+    bind:this={mainElement}
+    class="flex-1 min-h-0 overflow-y-auto p-0 flex flex-col desktop:h-full desktop:p-3"
+  >
     {#if auth.userInfo?.is_demo}
       <div class="absolute z-99 flex desktop:justify-end right-6 top-6">
         <Button
