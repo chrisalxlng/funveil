@@ -62,8 +62,7 @@ describe("load", () => {
     });
   });
 
-  // Known bug: the database rejects the ID, which results in a 500.
-  it.fails("responds with 404 for an ID that is not a UUID", async () => {
+  it("responds with 404 for an ID that is not a UUID", async () => {
     await expect(load(createEvent({ giftId: "not-a-uuid" }))).rejects.toMatchObject({
       status: 404
     });

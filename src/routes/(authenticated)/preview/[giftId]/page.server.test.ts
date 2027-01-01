@@ -33,6 +33,12 @@ describe("load", () => {
     });
   });
 
+  it("responds with 404 for an ID that is not a UUID", async () => {
+    await expect(load(createEvent({ user: ALICE, giftId: "not-a-uuid" }))).rejects.toMatchObject({
+      status: 404
+    });
+  });
+
   it("redirects to the login without a user", async () => {
     const gift = await createGift();
 

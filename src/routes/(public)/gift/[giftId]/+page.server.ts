@@ -18,6 +18,10 @@ export const load = async ({ depends, params }): Promise<LoadData> => {
 
   depends("gift:status");
 
+  if (!GIFT_ID_SCHEMA.safeParse({ giftId }).success) {
+    throw error(404, "Gift not found");
+  }
+
   const result = await db.select().from(gifts).where(eq(gifts.giftId, giftId)).limit(1);
 
   const dbGift = result.at(0);

@@ -102,7 +102,7 @@ export const actions = {
     }
 
     const giftSchema = z.object({
-      giftId: z.string().min(1, "Missing giftId"),
+      ...GIFT_ID_SCHEMA.shape,
       recipient: z.string().min(1, "Missing recipient"),
       title: z.string().min(1, "Missing title"),
       fileId: z.string().min(1, "Missing fileId"),

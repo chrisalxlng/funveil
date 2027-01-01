@@ -115,6 +115,12 @@ describe("upsert", () => {
     expect(await findGift(form.giftId)).toBeUndefined();
   });
 
+  it("rejects an ID that is not a UUID", async () => {
+    const form = createForm({ giftId: "not-a-uuid" });
+
+    expect(await actions.upsert(createEvent({ user: ALICE, form }))).toMatchObject({ status: 400 });
+  });
+
   it("requires a user", async () => {
     const form = createForm();
 
