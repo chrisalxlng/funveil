@@ -167,8 +167,7 @@ describe("gift limit", () => {
     });
   });
 
-  // Known bug: counting and inserting are separate, so parallel requests pass the limit.
-  it.fails("holds for parallel requests", async () => {
+  it("holds for parallel requests", async () => {
     await createGifts(GIFT_LIMIT - 1, ALICE.id);
 
     await Promise.all(

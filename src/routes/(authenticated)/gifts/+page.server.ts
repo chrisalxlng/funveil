@@ -9,7 +9,7 @@ import {
 import { isNil } from "lodash-es";
 import { db } from "$lib/server/db";
 import { gifts } from "$lib/server/db/schema";
-import { eq, and, isNull, isNotNull, count, asc } from "drizzle-orm";
+import { eq, and, isNull, isNotNull, count, asc, sql } from "drizzle-orm";
 import z from "zod";
 import { GIFT_ID_SCHEMA } from "$lib/entities/Gift/constants";
 import { env } from "$env/dynamic/public";
@@ -76,6 +76,23 @@ export const load = async ({ url, locals, depends }) => {
   };
 };
 
+/** Inserts the gift unless its owner has reached the limit. Returns whether it was inserted. */
+const insertWithinLimit = (values: typeof gifts.$inferInsert, limit: number): Promise<boolean> =>
+  db.transaction(async (tx) => {
+    // Parallel requests of the same user wait here, so that none of them counts too few gifts.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${values.ownerUserId}, 0))`);
+
+    const [{ value: currentCount }] = await tx
+      .select({ value: count() })
+      .from(gifts)
+      .where(eq(gifts.ownerUserId, values.ownerUserId));
+
+    if (currentCount >= limit) return false;
+
+    await tx.insert(gifts).values(values);
+    return true;
+  });
+
 export const actions = {
   upsert: async ({ request, locals }) => {
     if (!locals.user) return fail(401, { message: "Unauthorized" });
@@ -130,25 +147,16 @@ export const actions = {
       const isNewGift = isNil(existingGift);
 
       if (isNewGift) {
-        const giftCountResult = await db
-          .select({ value: count() })
-          .from(gifts)
-          .where(eq(gifts.ownerUserId, locals.user.id));
-
-        const currentCount = giftCountResult[0]?.value ?? 0;
-
         const limitEnv = isDemo
           ? Number(env.PUBLIC_DEMO_GIFT_LIMIT)
           : Number(env.PUBLIC_GIFT_LIMIT);
         const limit = Number.isFinite(limitEnv) ? limitEnv : 15;
 
-        if (currentCount >= limit) {
-          return fail(422, {
-            message: `Limit of gifts exceeded (${currentCount}/${limit})`
-          });
-        }
+        const isInserted = await insertWithinLimit(values, limit);
 
-        await db.insert(gifts).values(values);
+        if (!isInserted) {
+          return fail(422, { message: `Limit of gifts exceeded (${limit})` });
+        }
       } else {
         await db
           .update(gifts)
