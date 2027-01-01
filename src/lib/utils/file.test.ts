@@ -86,6 +86,8 @@ describe("downloadFile", () => {
   it.each([
     ["My Photo.PNG", "my-photo.png"],
     ["../a/b.png", "..-a-b.png"],
+    ["Fu\u0308r Oma.png", "f\u00fcr-oma.png"],
+    ["誕生日.png", "誕生日.png"],
     [undefined, "file"]
   ])("turns the name %j into %j", (name, expected) => {
     downloadFile("blob:test", name);
@@ -93,8 +95,7 @@ describe("downloadFile", () => {
     expect(downloads).toEqual([{ href: "blob:test", name: expected }]);
   });
 
-  // Known bug: "für" becomes "f-r".
-  it.fails("keeps letters with diacritics recognizable", () => {
+  it("keeps letters with diacritics recognizable", () => {
     downloadFile("blob:test", "für-oma.png");
 
     expect(downloads[0].name).toMatch(/^(für|fur|fuer)-oma\.png$/);

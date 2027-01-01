@@ -67,7 +67,11 @@ export const shareFiles = async (data: ShareData): Promise<void> => {
 };
 
 export const downloadFile = (fileUrl: string, fileName: string = "file"): void => {
-  const safeFileName = fileName.replace(/[^a-z0-9.]/gi, "-").toLowerCase();
+  // NFC joins letters with separate accents, which macOS uses in file names.
+  const safeFileName = fileName
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{M}\p{N}.]/gu, "-")
+    .toLowerCase();
 
   const link = document.createElement("a");
   link.href = fileUrl;
