@@ -30,3 +30,4 @@ jobs:
       # The build generates the translations that the type check needs.
       - run: pnpm run build
       - run: pnpm run check
+      - run: pnpm run test
