@@ -68,9 +68,8 @@
 
   const handleClose = () => {
     const fileUrl = props.data?.fileUrl;
-    if (isNil(fileUrl) || !fileUrl.startsWith("blob:")) return;
+    if (fileUrl?.startsWith("blob:")) URL.revokeObjectURL(fileUrl);
 
-    URL.revokeObjectURL(fileUrl);
     props.onclose();
   };
 
@@ -218,7 +217,13 @@
       use:enhance={handleEnhance}
     >
       <div class="relative">
-        <img class="rounded-inner" src={file.fileUrl} alt="file" />
+        {#if isEmpty(file.fileUrl)}
+          <div class="rounded-inner bg-accent h-48 flex justify-center items-center">
+            <span class="font-base text-typography-danger">{m.file_not_loaded()}</span>
+          </div>
+        {:else}
+          <img class="rounded-inner" src={file.fileUrl} alt="file" />
+        {/if}
         <IconButton
           class="absolute top-2 right-2 shadow-lg"
           label={m.action_replace_file()}

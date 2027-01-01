@@ -26,6 +26,7 @@
   "notification_gift_not_saved": "Gift could not be wrapped",
   "action_save_gift": "Wrap gift",
   "file_not_found": "File not found",
+  "file_not_loaded": "File could not be loaded",
   "action_replace_file": "Replace file",
   "placeholder_title": "Add title...",
   "placeholder_recipient": "Add recipient...",
