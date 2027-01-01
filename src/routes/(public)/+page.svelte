@@ -11,7 +11,7 @@
 </svelte:head>
 
 <div
-  class="relative w-full h-full pt-8 desktop:pt-0 flex flex-col desktop:flex-row justify-center items-center text-center *:max-w-2xl *:p-6 grow"
+  class="relative w-full min-h-full shrink-0 pt-8 desktop:pt-0 flex flex-col desktop:flex-row justify-center items-center text-center *:max-w-2xl *:p-6 grow"
 >
   <div class="flex flex-col items-center gap-8 justify-between desktop:justify-start grow">
     <div class="flex flex-col gap-6 items-center">

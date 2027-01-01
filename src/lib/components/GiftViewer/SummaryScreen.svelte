@@ -27,7 +27,7 @@
   };
 </script>
 
-<div class="flex flex-col items-center gap-16">
+<div class="flex flex-col items-center gap-16 max-desktop:pb-24">
   <span
     class="font-display text-typography-attention text-3xl desktop:text-4xl font-bold animate-fade-slide-in"
     >{m.summary_heading_prefix()}<span class="text-primary">{gift.ownerUserName}</span

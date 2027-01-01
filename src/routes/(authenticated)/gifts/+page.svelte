@@ -106,17 +106,20 @@
   };
 
   const handleEdit = async (gift: Gift.QueryResponse) => {
-    const token = await auth.getToken();
-    const response = await fetch(
-      `${env.PUBLIC_STASH_URL}/v1/clients/${env.PUBLIC_KEYCLOAK_CLIENT_ID}/files/${gift.fileId}`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
+    let fileUrl: string | undefined;
 
-    let fileUrl: string;
+    // Without the file, the other fields can still be edited and the file can be replaced.
+    try {
+      const token = await auth.getToken();
+      const response = await fetch(
+        `${env.PUBLIC_STASH_URL}/v1/clients/${env.PUBLIC_KEYCLOAK_CLIENT_ID}/files/${gift.fileId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!response.ok) throw new Error(`File request failed (${response.status})`);
 
-    if (response.ok) {
-      const blob = await response.blob();
-      fileUrl = URL.createObjectURL(blob);
+      fileUrl = URL.createObjectURL(await response.blob());
+    } catch (error) {
+      console.error(error);
     }
 
     setTimeout(() =>
@@ -261,7 +264,7 @@
   <title>{m.title_your_gifts()}</title>
 </svelte:head>
 
-<div class="flex flex-col items-center">
+<div class="flex flex-col items-center pb-24 desktop:pb-0">
   <TabGroup class="w-full desktop:w-max z-1" selectedItemId={status} onitemselect={setStatus}>
     <TabItem id="pending" label={m.tab_status_pending()} />
     <TabItem id="opened" label={m.tab_status_opened()} />

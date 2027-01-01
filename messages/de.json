@@ -26,6 +26,7 @@
   "notification_gift_not_saved": "Geschenk konnte nicht verpackt werden",
   "action_save_gift": "Geschenk verpacken",
   "file_not_found": "Datei nicht gefunden",
+  "file_not_loaded": "Datei konnte nicht geladen werden",
   "action_replace_file": "Datei ersetzen",
   "placeholder_title": "Titel hinzufügen...",
   "placeholder_recipient": "Empfänger hinzufügen...",
